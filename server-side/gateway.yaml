@@ -36,8 +36,11 @@ spec:
           mountPath: /dev/net/tun
 
     - name: envoy
-      image: envoyproxy/envoy:v1.32-latest
+      image: admission-controller:latest
       command: ["envoy", "-c", "/etc/envoy/envoy.yaml"]
+      env:
+        - name: ENVOY_DYNAMIC_MODULES_SEARCH_PATH
+          value: /usr/local/lib/envoy-modules
       ports:
         - name: connect-proxy
           containerPort: 3128

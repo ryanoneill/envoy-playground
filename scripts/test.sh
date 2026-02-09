@@ -66,7 +66,21 @@ for attempt in 1 2 3; do
 done
 report "E2E tunnel returns HTTP 200" "${result}"
 
-# Test 6: E2E response body contains nginx welcome page
+# Test 6: Client Envoy loaded admission controller dynamic module
+result=0
+kubectl logs -n client-side client -c envoy 2>/dev/null \
+  | grep -q "admission controller network filter started" \
+  || result=1
+report "Client Envoy loaded admission controller module" "${result}"
+
+# Test 7: Gateway Envoy loaded admission controller dynamic module
+result=0
+kubectl logs -n server-side gateway -c envoy 2>/dev/null \
+  | grep -q "admission controller HTTP filter started" \
+  || result=1
+report "Gateway Envoy loaded admission controller module" "${result}"
+
+# Test 8: E2E response body contains nginx welcome page
 result=0
 BODY=$(kubectl exec -n client-side client -c curl -- \
   curl -s --connect-timeout 5 --max-time 10 \

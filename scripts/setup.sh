@@ -4,6 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
+echo "=== Phase 0: Build admission controller image ==="
+echo "Building admission-controller Docker image..."
+docker build -t admission-controller:latest "${ROOT_DIR}/admission-controller"
+echo "Admission controller image built."
+
+echo ""
 echo "=== Phase 1: Create Kind cluster ==="
 if kind get clusters 2>/dev/null | grep -q "^kind$"; then
   echo "Kind cluster already exists, skipping creation."
@@ -11,6 +17,11 @@ else
   kind create cluster --config "${ROOT_DIR}/kind/cluster.yaml"
 fi
 kubectl cluster-info
+
+echo ""
+echo "Loading admission-controller image into Kind cluster..."
+kind load docker-image admission-controller:latest
+echo "Image loaded."
 
 echo ""
 echo "=== Phase 2: Deploy Headscale ==="

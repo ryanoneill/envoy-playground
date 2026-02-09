@@ -22,6 +22,16 @@ data:
               port_value: 10000
           filter_chains:
             - filters:
+                - name: envoy.filters.network.dynamic_modules
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.network.dynamic_modules.v3.DynamicModuleNetworkFilter
+                    dynamic_module_config:
+                      name: admission_controller
+                    filter_name: admission
+                    filter_config:
+                      "@type": type.googleapis.com/google.protobuf.StringValue
+                      value: |
+                        {"interface_name":"tailscale0","cpu_threshold":0.90}
                 - name: envoy.filters.network.tcp_proxy
                   typed_config:
                     "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy

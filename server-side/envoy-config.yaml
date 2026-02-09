@@ -45,6 +45,16 @@ data:
                               route:
                                 cluster: dynamic_forward_proxy_cluster
                     http_filters:
+                      - name: envoy.filters.http.dynamic_modules
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter
+                          dynamic_module_config:
+                            name: admission_controller
+                          filter_name: admission_http
+                          filter_config:
+                            "@type": type.googleapis.com/google.protobuf.StringValue
+                            value: |
+                              {"interface_name":"tailscale0","cpu_threshold":0.90}
                       - name: envoy.filters.http.dynamic_forward_proxy
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
