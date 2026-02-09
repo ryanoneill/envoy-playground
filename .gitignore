@@ -1,0 +1,10 @@
+# Generated files
+client-side/envoy-config.yaml
+
+# Editor
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
