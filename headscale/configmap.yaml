@@ -55,6 +55,9 @@ data:
       nameservers:
         global:
           - 8.8.8.8
+        split:
+          cluster.local:
+            - 10.96.0.10
 
     unix_socket: /var/run/headscale/headscale.sock
     unix_socket_permission: "0770"
