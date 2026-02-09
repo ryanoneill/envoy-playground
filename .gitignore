@@ -8,3 +8,6 @@ client-side/envoy-config.yaml
 
 # OS
 .DS_Store
+
+# Rust build artifacts
+admission-controller/target/
