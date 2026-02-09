@@ -19,8 +19,8 @@ spec:
             secretKeyRef:
               name: tailscale-auth
               key: client-auth-key
-        - name: TS_LOGIN_SERVER
-          value: "http://headscale.headscale.svc.cluster.local:8080"
+        - name: TS_EXTRA_ARGS
+          value: "--login-server=http://headscale.headscale.svc.cluster.local:8080"
         - name: TS_HOSTNAME
           value: "client"
         - name: TS_ACCEPT_DNS
