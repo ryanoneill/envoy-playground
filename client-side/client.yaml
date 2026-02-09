@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: client-side
+  labels:
+    app: client
+spec:
+  containers:
+    - name: tailscale
+      image: tailscale/tailscale:v1.78.3
+      securityContext:
+        privileged: true
+      env:
+        - name: TS_USERSPACE
+          value: "false"
+        - name: TS_AUTHKEY
+          valueFrom:
+            secretKeyRef:
+              name: tailscale-auth
+              key: client-auth-key
+        - name: TS_LOGIN_SERVER
+          value: "http://headscale.headscale.svc.cluster.local:8080"
+        - name: TS_HOSTNAME
+          value: "client"
+        - name: TS_ACCEPT_DNS
+          value: "true"
+        - name: TS_KUBE_SECRET
+          value: ""
+        - name: TS_STATE_DIR
+          value: "/var/lib/tailscale"
+      volumeMounts:
+        - name: tailscale-state
+          mountPath: /var/lib/tailscale
+        - name: dev-tun
+          mountPath: /dev/net/tun
+
+    - name: envoy
+      image: envoyproxy/envoy:v1.32-latest
+      command: ["envoy", "-c", "/etc/envoy/envoy.yaml"]
+      volumeMounts:
+        - name: envoy-config
+          mountPath: /etc/envoy
+          readOnly: true
+
+    - name: curl
+      image: curlimages/curl:8.11.1
+      command: ["sleep", "infinity"]
+
+  volumes:
+    - name: tailscale-state
+      emptyDir: {}
+    - name: dev-tun
+      hostPath:
+        path: /dev/net/tun
+    - name: envoy-config
+      configMap:
+        name: envoy-config
