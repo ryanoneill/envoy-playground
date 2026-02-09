@@ -4,6 +4,18 @@ metadata:
   name: headscale-config
   namespace: headscale
 data:
+  derp-map.yaml: |
+    regions:
+      900:
+        regionid: 900
+        regioncode: local
+        regionname: Local (placeholder)
+        nodes:
+          - name: 900a
+            regionid: 900
+            hostname: localhost
+            ipv4: 127.0.0.1
+            stunonly: true
   config.yaml: |
     server_url: http://headscale.headscale.svc.cluster.local:8080
     listen_addr: 0.0.0.0:8080
@@ -23,7 +35,8 @@ data:
       server:
         enabled: false
       urls: []
-      paths: []
+      paths:
+        - /etc/headscale/derp-map.yaml
       auto_update_enabled: false
       update_frequency: 24h
 
