@@ -46,6 +46,19 @@ CLIENT_KEY=$(kubectl exec -n headscale "${HEADSCALE_POD}" -- \
 echo "Client pre-auth key created."
 
 echo ""
+echo "Removing stale Headscale node registrations..."
+for NODE_NAME in gateway client; do
+  NODE_IDS=$(kubectl exec -n headscale "${HEADSCALE_POD}" -- \
+    headscale nodes list --output json 2>/dev/null \
+    | jq -r ".[] | select(.name == \"${NODE_NAME}\") | .id") || true
+  for NODE_ID in ${NODE_IDS}; do
+    kubectl exec -n headscale "${HEADSCALE_POD}" -- \
+      headscale nodes delete -i "${NODE_ID}" --force 2>/dev/null || true
+    echo "  Deleted stale node: ${NODE_NAME} (id=${NODE_ID})"
+  done
+done
+
+echo ""
 echo "=== Phase 4: Deploy server-side (destination + gateway) ==="
 kubectl apply -f "${ROOT_DIR}/server-side/namespace.yaml"
 kubectl apply -f "${ROOT_DIR}/server-side/destination.yaml"

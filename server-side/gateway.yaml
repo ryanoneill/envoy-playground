@@ -37,6 +37,7 @@ spec:
 
     - name: envoy
       image: admission-controller:latest
+      imagePullPolicy: Never
       command: ["envoy", "-c", "/etc/envoy/envoy.yaml"]
       env:
         - name: ENVOY_DYNAMIC_MODULES_SEARCH_PATH
